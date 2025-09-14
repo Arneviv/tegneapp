@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <title>Tegne-app</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 40px; }
+    canvas { border: 1px solid black; cursor: crosshair; }
+    button { margin-top: 10px; padding: 6px 12px; }
+  </style>
+</head>
+<body>
+  <h1>Tegn noe 👇</h1>
+  <canvas id="canvas" width="300" height="300"></canvas><br>
+  <button id="sendBtn">Send til server</button>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+
+    canvas.addEventListener("mousedown", () => drawing = true);
+    canvas.addEventListener("mouseup", () => drawing = false);
+    canvas.addEventListener("mousemove", draw);
+
+    function draw(e) {
+      if (!drawing) return;
+      ctx.fillStyle = "black";
+      ctx.beginPath();
+      ctx.arc(e.offsetX, e.offsetY, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    document.getElementById("sendBtn").addEventListener("click", async () => {
+      const dataURL = canvas.toDataURL("image/png");
+      await fetch("/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: dataURL })
+      });
+      alert("Bilde sendt!");
+    });
+  </script>
+</body>
+</html>
